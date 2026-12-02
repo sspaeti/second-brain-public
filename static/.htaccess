@@ -1,5 +1,11 @@
 RewriteEngine On
 
+# origin.ssp.sh is only for Bunny, which pulls with "Host: www.ssp.sh". Direct
+# hits on origin.ssp.sh/brain/* (crawlers) go to www. This file's own
+# RewriteEngine means the blog root .htaccess rule does not run for /brain/.
+RewriteCond %{HTTP_HOST} ^origin\.ssp\.sh$ [NC]
+RewriteRule ^(.*)$ https://www.ssp.sh/brain/$1 [R=301,L]
+
 # CORS for public brain content. Brain pages are static HTML with no auth,
 # no cookies, no sensitive data — wildcard ACAO is the textbook-recommended
 # pattern (mirrors GitHub's public API, etc.). Browsers automatically
