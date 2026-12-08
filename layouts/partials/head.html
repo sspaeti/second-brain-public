@@ -491,7 +491,7 @@
   {{end}}
     {{- /* GoatCounter */ -}}
     {{if $data.enableGoatCounter | default false}}
-      {{ partial "goat-counter.html" (dict "goatCounterUser" $data.goatCounterUser) }}
+      {{ partial "goat-counter.html" (dict "goatCounterUser" $data.goatCounterUser "goatCounterRead" $data.goatCounterRead) }}
     {{end}}
   {{- /* Diagram renderer (config.toml mermaidRenderer): one lazy loader, inlined so it
          costs no request. Logic lives in assets/js/diagrams-{pele,mermaid}.js. */ -}}

@@ -19,6 +19,9 @@ enableSemanticSearch: false
 searchVersion: v2   # v1 = FlexSearch brain-only (default); v2 = unified blog+brain
 enableGoatCounter: true
 goatCounterUser: "goatcounter.ssp.sh" #add your GoatCounter here, see https://www.goatcounter.com/help/start
+# Reading-time beacons go to this SEPARATE GoatCounter site (assets/js/read-time.js). Empty = off.
+# Set to "read.goatcounter.ssp.sh" once its CNAME, Railway domain and GoatCounter site exist.
+goatCounterRead: "read.goatcounter.ssp.sh"
 operandApiKey: "REPLACE-WITH-YOUR-OPERAND-API-KEY"
 # description: "A digital sanctuary where my thoughts, ideas, and insights are organized as a Zettelkasten. Delve into various topics and (hopefully) learn and be inspired from it."
 description: "A crafted digital vault of curated knowledge where insights and ideas connect and compound, modeled after a Zettelkasten to inspire learning and discovery."

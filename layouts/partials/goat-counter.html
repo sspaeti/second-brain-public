@@ -1,3 +1,26 @@
-{{- /* catch passed variable */ -}}
+{{- /* catch passed variables */ -}}
 {{- $goatCounterUser := .goatCounterUser -}}
+{{- $goatCounterRead := .goatCounterRead -}}
 <script data-goatcounter="https://{{- $goatCounterUser -}}/count" async src="https://{{- $goatCounterUser -}}/count.js"></script>
+{{- /* count.js only counts the first page load. With enableSPA the router (Million) swaps pages
+       without a reload, so count every SPA navigation as a pageview, with the previous page as
+       referrer (what a full load would report). */ -}}
+<script>
+  ;(function () {
+    var last = location.pathname, lastUrl = location.href
+    window.addEventListener("million:navigate", function () {
+      if (location.pathname === last) return
+      var ref = lastUrl
+      last = location.pathname
+      lastUrl = location.href
+      if (window.goatcounter && window.goatcounter.count)
+        window.goatcounter.count({ path: location.pathname, title: document.title, referrer: ref })
+    })
+  })()
+</script>
+{{- /* Reading time: separate GoatCounter site (see assets/js/read-time.js). Off while
+       goatCounterRead in data/config.yaml is empty. */ -}}
+{{- with $goatCounterRead -}}
+{{- $readJs := resources.Get "js/read-time.js" | resources.Minify -}}
+<script data-read-endpoint="https://{{ . }}/count">{{ $readJs.Content | safeJS }}</script>
+{{- end -}}
