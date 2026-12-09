@@ -137,6 +137,25 @@ fn textprocessing_renders_embeds_wikilinks_and_callouts() {
     assert!(!t.contains("^blk123"), "block id is stripped from the embed");
     assert!(t.contains(r#"href="/brain/source-note/#last-heading""#), "block embed links to its enclosing heading");
 
+    // A quote/callout opening directly under a text line (no blank line) is its
+    // own block: the embed must show only the quote, not the intro line above it
+    // (![[Will AI replace Humans#^465c0c]] used to pull in "Updated opinion ...:").
+    for (label, body, intro, id) in [
+        ("Quote block embed, id at end:", "Quote one body", "Intro line glued to quote one", "qte111"),
+        ("Quote block embed, id after blank:", "Quote two body", "Intro line glued to quote two", "qte222"),
+        ("Quote block embed, id on next line:", "Quote three body", "Intro line glued to quote three", "qte333"),
+        ("Quote block embed, already spaced:", "Quote four body", "Intro line spaced from quote four", "qte444"),
+        ("Callout block embed, glued intro:", "Callout five body.", "Intro line glued to callout five", "qte555"),
+    ] {
+        let t = transclusion_for(&page, label).unwrap_or_else(|| panic!("{label} renders a transclusion"));
+        assert!(t.contains(body), "{label}: quote body embedded:\n{t}");
+        assert!(!t.contains(intro), "{label}: intro line above the quote must not be embedded:\n{t}");
+        assert!(!t.contains(&format!("^{id}")), "{label}: block id stripped");
+        assert!(!t.contains("[!quote]"), "{label}: no literal callout marker");
+        assert_eq!(t.matches("<blockquote").count(), 1, "{label}: no nested blockquote");
+        assert!(t.contains(r#"href="/brain/source-note/#quote-blocks""#), "{label}: links to its enclosing heading");
+    }
+
     let t = transclusion_for(&page, "Whole note embed:").expect("whole-note embed renders the note");
     assert!(t.contains("Intro paragraph of the source note."), "whole-note embed body");
     assert!(!t.contains("Origin:") && !t.contains("Somewhere Else"), "whole-note embed drops the Origin footer");

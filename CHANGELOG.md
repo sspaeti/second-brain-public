@@ -1,5 +1,22 @@
 # Changelog
 
+### 2026-12-09: Block embeds of a quote no longer pull in the line above it
+
+- **Bug**: `![[Note#^id]]` pointing at a blockquote or callout that opens
+  directly under a text line (no blank line between) embedded the text line
+  too, e.g. `Updated opinion ...:` + `> quote ^465c0c` showed the intro inside
+  the quote. CommonMark and Obsidian treat the quote as its own block, so only
+  the quote belongs in the embed.
+- **Fix** (`layouts/partials/textprocessing.html`, block-reference branch): a
+  `>` line that follows non-quote lines starts a new block. All three id
+  placements work: `^id` at the end of the quote line, on the next line, or on
+  its own line after a blank line. A plain line after quote lines still stays
+  in the quote (lazy continuation), as in CommonMark.
+- **Scope**: on the real site only the four pages embedding such quotes
+  changed (`writing-books-with-ai-study`, `finding-flow`, `mini-retirements`,
+  `vibe-coding`); every other page is byte-identical apart from whitespace.
+  Fixtures `^qte111`…`^qte555` in `tests/hugo-render` cover it.
+
 ### 2026-10-28: Brand menu on right-click of the logo
 
 - **Logo menu**: a right-click on the ssp.sh logo in the header opens a small

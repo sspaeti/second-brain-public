@@ -23,6 +23,21 @@ Heading embed with question mark, quotes and slash:
 Block embed:
 ![[Source Note#^blk123]]
 
+Quote block embed, id at end:
+![[Source Note#^qte111]]
+
+Quote block embed, id after blank:
+![[Source Note#^qte222]]
+
+Quote block embed, id on next line:
+![[Source Note#^qte333]]
+
+Quote block embed, already spaced:
+![[Source Note#^qte444]]
+
+Callout block embed, glued intro:
+![[Source Note#^qte555]]
+
 Whole note embed:
 ![[Source Note]]
 

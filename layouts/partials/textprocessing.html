@@ -73,6 +73,15 @@
             {{$md = delimit (cond (gt (len $para) 0) $para $prevPara) "\n"}}
             {{$done = true}}
           {{else}}
+            {{- /* A blockquote/callout opening right under a text line (no blank
+                 line between) is its own block, as in CommonMark and Obsidian:
+                 "Intro:\n> quote ^id" must embed only the quote. Only the
+                 text -> quote transition splits; a plain line after quote lines
+                 stays (lazy continuation of the quote). */ -}}
+            {{- if and (hasPrefix $t ">") (gt (len $para) 0) (not (hasPrefix (trim (index $para 0) " ") ">")) -}}
+              {{- $prevPara = $para -}}
+              {{- $para = slice -}}
+            {{- end}}
             {{$para = $para | append $line}}
             {{if hasSuffix $t (printf "^%s" $blockName)}}
               {{$md = delimit $para "\n"}}
