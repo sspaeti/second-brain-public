@@ -55,6 +55,7 @@ RewriteRule ^local-graph?/?$ https://www.ssp.sh/brain/obsidian-local-graph/ [R=3
 RewriteRule ^agents-ide.nvim?/?$ https://www.ssp.sh/brain/agent-ide.nvim/ [R=301,L]
 RewriteRule ^claude-models?/?$ https://www.ssp.sh/brain/claude/ [R=301,L]
 RewriteRule ^coffee-beans/?$ https://www.ssp.sh/brain/coffee-beans-base/ [R=301,L]
+RewriteRule ^writing-books-with-ai-study/?$ https://www.ssp.sh/brain/writing-books-with-ai-staying-relevant/ [R=301,L]
 
 # redirect old article URL to new
 RewriteCond %{HTTP_HOST} ^ssp\.sh$
