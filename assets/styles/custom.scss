@@ -5,7 +5,7 @@
   --dark: #141021;
   --secondary: #FF5D62;
   --tertiary: #3150AA;
-  --visited: #766b90; // kanagawa lotusViolet2: 4.6:1 on the light card (body text is 7.9:1)
+  --visited: #afbfc9;
   --primary: #f28482;
   --gray: #4e4e4e;
   --lightgray: #f0f0f0;
@@ -16,6 +16,10 @@
   // #ecdfe3 topic cards). WCAG AA needs 3:1 for large bold text. In dark mode
   // it is simply --secondary again (see the [saved-theme="dark"] block).
   --secondary-aa: #E0404A;
+  // Visited prose-link underlines: the type colour at 35%, pre-blended on the
+  // #faf8f8 card (see the visited rule below). Same scheme as the blog.
+  --visited-ext: #fcc2c4; // --secondary #FF5D62 at 35%
+  --visited-int: #b4bddd; // --tertiary #3150AA at 35%
 }
 
 // Header title (base.scss colours every <a> with --secondary) and the dates in
@@ -137,16 +141,22 @@ article {
   }
 }
 
-// Visited prose links (HN-style "already read"): the text goes to a muted
-// violet, dimmer than body text; the underline keeps its type colour
-// (external pink / internal blue). One rule for both themes, --visited switches.
+// Visited prose links ("already read"): the text stays as is, the underline
+// keeps its type colour but dimmed to 35% (--visited-ext / --visited-int,
+// switched per theme). Same scheme as the blog's _override.scss.
 // - !important: the dark rules above carry an ID in :not(), too specific to beat otherwise
 // - :not(:hover): the hover colours stay as they are
 // - browsers only allow colour properties in :visited and drop the alpha
-//   channel, so the dimming has to be a solid colour, not opacity
-article :is(p, li:not(.tags li):not(.mainTOC li):not(#contact_buttons li), blockquote)
-  a[href]:not(.hanchor):not(.subscribe-button):not(.broken):not(.hn-badge):visited:not(:hover) {
-  color: var(--visited) !important;
+//   channel, so the dimmed colours are pre-blended solids, not rgba/opacity
+// - broken links point to unpublished notes, so they can never be visited
+article :is(p, li:not(.tags li):not(.mainTOC li):not(#contact_buttons li), blockquote) {
+  a[href^="http"]:not(.hanchor):not(.hn-badge):visited:not(:hover) {
+    text-decoration-color: var(--visited-ext) !important;
+  }
+  a.internal-link:not(.broken):visited:not(:hover),
+  a:not(.internal-link):not(.hanchor):not([href^="http"]):not(.subscribe-button):visited:not(:hover) {
+    text-decoration-color: var(--visited-int) !important;
+  }
 }
 
 //check base.scss and .internal-linking for background color: can be set as varable
@@ -160,9 +170,11 @@ article :is(p, li:not(.tags li):not(.mainTOC li):not(#contact_buttons li), block
   // 4.97:1 / 5.37:1.
   --secondary: #7093A3 !important;
   --secondary-aa: #7093A3 !important;
-  --visited: #938AA9 !important; // springViolet1: 5.0:1 on the card (body text is 11.3:1)
+  --visited: #938AA9 !important;
   --tertiary: #E46876 !important;
   --primary: #D27E99 !important;
+  --visited-ext: #5e4050 !important; // --primary #D27E99 at 35% on the #1F1F28 card
+  --visited-int: #3b4853 !important; // --secondary #7093A3 at 35%
   --gray: #DCD7BA !important;
   --lightgray: #181820 !important;
   --outlinegray: #C8C093 !important;
