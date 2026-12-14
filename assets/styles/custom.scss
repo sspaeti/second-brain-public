@@ -5,7 +5,7 @@
   --dark: #141021;
   --secondary: #FF5D62;
   --tertiary: #3150AA;
-  --visited: #afbfc9;
+  --visited: #766b90; // kanagawa lotusViolet2: 4.6:1 on the light card (body text is 7.9:1)
   --primary: #f28482;
   --gray: #4e4e4e;
   --lightgray: #f0f0f0;
@@ -137,6 +137,18 @@ article {
   }
 }
 
+// Visited prose links (HN-style "already read"): the text goes to a muted
+// violet, dimmer than body text; the underline keeps its type colour
+// (external pink / internal blue). One rule for both themes, --visited switches.
+// - !important: the dark rules above carry an ID in :not(), too specific to beat otherwise
+// - :not(:hover): the hover colours stay as they are
+// - browsers only allow colour properties in :visited and drop the alpha
+//   channel, so the dimming has to be a solid colour, not opacity
+article :is(p, li:not(.tags li):not(.mainTOC li):not(#contact_buttons li), blockquote)
+  a[href]:not(.hanchor):not(.subscribe-button):not(.broken):not(.hn-badge):visited:not(:hover) {
+  color: var(--visited) !important;
+}
+
 //check base.scss and .internal-linking for background color: can be set as varable
 
 
@@ -148,7 +160,7 @@ article {
   // 4.97:1 / 5.37:1.
   --secondary: #7093A3 !important;
   --secondary-aa: #7093A3 !important;
-  --visited: #938AA9 !important;
+  --visited: #938AA9 !important; // springViolet1: 5.0:1 on the card (body text is 11.3:1)
   --tertiary: #E46876 !important;
   --primary: #D27E99 !important;
   --gray: #DCD7BA !important;
