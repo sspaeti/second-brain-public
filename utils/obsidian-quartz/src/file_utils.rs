@@ -20,6 +20,43 @@ use crate::svg_generator::{
 // Constant for emojis to exclude from tags
 pub const EXCLUDED_TAG_EMOJIS: [char; 6] = ['🗃', '🌻', '🗺', '🌍', '📬', '📚'];
 
+/// Render a frontmatter string value. Only `description`/`desc` get quoted
+/// (a bare `desc: Simon Späti: Data Engineer` is "mapping value not allowed");
+/// every other value is written verbatim — `title` already carries its quotes.
+fn yaml_string_value(key: &str, s: &str) -> String {
+    if key == "description" || key == "desc" {
+        format!("\"{}\"", s.replace('\\', "\\\\").replace('"', "\\\""))
+    } else {
+        s.to_string()
+    }
+}
+
+#[cfg(test)]
+mod yaml_string_value_tests {
+    use super::yaml_string_value;
+
+    #[test]
+    fn quotes_values_that_break_plain_yaml() {
+        let line = format!(
+            "desc: {}",
+            yaml_string_value("desc", "Simon Späti: Data Engineer")
+        );
+        let parsed: serde_yaml::Value = serde_yaml::from_str(&line).unwrap();
+        assert_eq!(parsed["desc"].as_str(), Some("Simon Späti: Data Engineer"));
+    }
+
+    #[test]
+    fn leaves_other_values_verbatim() {
+        // title is stored pre-quoted; quoting again would yield "\"...\""
+        assert_eq!(
+            yaml_string_value("title", "\"Apache Arrow: The Foundation\""),
+            "\"Apache Arrow: The Foundation\""
+        );
+        assert_eq!(yaml_string_value("lastmod", "2026-10-29 19:26:36"), "2026-10-29 19:26:36");
+        assert_eq!(yaml_string_value("ogimage", "gen/cv.webp"), "gen/cv.webp");
+    }
+}
+
 /// Extracts a description from the markdown content (first paragraph after frontmatter)
 /// Cleans wikilinks and markdown formatting, limits to ~150 characters
 fn extract_description(lines: &[String], frontmatter_end: usize) -> Option<String> {
@@ -394,10 +431,12 @@ pub fn process_file(
         }
 
         // Extract description for OG image and meta tags
-        // Priority: 1) manual 'desc:' field, 2) auto-extract from first paragraph
+        // Priority: 1) manual 'desc:' / 'description:' field, 2) auto-extract from first paragraph
         let description = existing_frontmatter
             .get("desc")
+            .or_else(|| existing_frontmatter.get("description"))
             .and_then(|v| v.as_str())
+            .filter(|s| !s.trim().is_empty())
             .map(|s| s.to_string())
             .or_else(|| extract_description(&lines, line_end_frontmatter));
 
@@ -499,7 +538,16 @@ pub fn process_file(
                 .unwrap_or("default".to_string());
 
             let image_config = ImageConfig {
-                title: title.clone(),
+                // No `# H1` (e.g. an HTML-only note like the CV): fall back to frontmatter `title:`
+                title: if title.is_empty() {
+                    existing_frontmatter
+                        .get("title")
+                        .and_then(|v| v.as_str())
+                        .unwrap_or_default()
+                        .to_string()
+                } else {
+                    title.clone()
+                },
                 description: description.clone(),
                 width: OG_WIDTH,
                 height: OG_HEIGHT,
@@ -862,16 +910,7 @@ pub fn process_file(
 
                 // Handle all other value types
                 let value_str = match value {
-                    serde_yaml::Value::String(s) => {
-                        // Quote description field for proper YAML syntax highlighting
-                        if key == "description" {
-                            // Escape any double quotes in the string
-                            let escaped = s.replace("\\", "\\\\").replace("\"", "\\\"");
-                            format!("\"{}\"", escaped)
-                        } else {
-                            s.clone()
-                        }
-                    }
+                    serde_yaml::Value::String(s) => yaml_string_value(key, s),
                     serde_yaml::Value::Sequence(seq) => seq
                         .iter()
                         .filter_map(|v| {
