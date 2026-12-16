@@ -156,6 +156,15 @@ fn textprocessing_renders_embeds_wikilinks_and_callouts() {
         assert!(t.contains(r#"href="/brain/source-note/#quote-blocks""#), "{label}: links to its enclosing heading");
     }
 
+    // The source note itself hides its block ids too (they used to render as a
+    // stray " ^d9e52b" on /brain/audiobooks/); the embeds above still resolve
+    // because they read the source's RawContent.
+    for id in ["qte111", "qte222", "qte333", "qte444", "qte555", "blk123", "brk111"] {
+        assert!(!source.contains(&format!("^{id}")), "source note hides block id ^{id}");
+    }
+    assert!(source.contains("Quote one body with the id at its end.</p>"), "text before a stripped id is kept");
+    assert!(!source.contains("<p></p>"), "an id on its own line leaves no empty paragraph");
+
     let t = transclusion_for(&page, "Whole note embed:").expect("whole-note embed renders the note");
     assert!(t.contains("Intro paragraph of the source note."), "whole-note embed body");
     assert!(!t.contains("Origin:") && !t.contains("Somewhere Else"), "whole-note embed drops the Origin footer");

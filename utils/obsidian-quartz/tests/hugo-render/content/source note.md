@@ -29,6 +29,10 @@ Hash and wikilink heading body.
 ## What's "the" plan/goal?
 Question mark heading body.
 
+## Line Breaks
+First line with a block id ^brk111
+Second line of the same paragraph.
+
 ## Quote Blocks
 Intro line glued to quote one:
 > Quote one body with the id at its end. ^qte111

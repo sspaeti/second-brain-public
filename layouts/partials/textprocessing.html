@@ -270,6 +270,15 @@
 {{ $content = $content | replaceRE `href="(https?://(?:www\.)?ssp\.sh(?:/[A-Za-z0-9_-]+)+)(#[^"]*)?"` `href="${1}/${2}"` }}
 {{ $content = $content | replaceRE `href="(/(?:[A-Za-z0-9_-]+/)*[A-Za-z0-9_-]+)(#[^"]*)?"` `href="${1}/${2}"` }}
 
+{{/* Hide Obsidian block ids (^abc123) on the note itself. Embeds (![[Note#^id]])
+     read the target's .RawContent, so the id stays in the source and block refs
+     keep working; only the rendered text loses it. Forms goldmark emits: the id on
+     its own line after a table/quote (<p>^id</p>), at a paragraph/list item end
+     (" ^id</p>"), before a hard line break (" ^id<br>"), or soft-wrapped onto the
+     last line ("\n^id</p>"). Trim markers keep the partial's output unchanged. */ -}}
+{{- $content = $content | replaceRE `<p>\^[A-Za-z0-9-]{4,}</p>\n?` "" -}}
+{{- $content = $content | replaceRE `[ \t\n]+\^[A-Za-z0-9-]{4,}(\s*</(?:p|li|td|th)>|<br\s*/?>)` "${1}" -}}
+
 {{/* Add jumpable anchors */}}
 {{ $content = $content | replaceRE "(<h[1-9] id=\"([^\"]+)\">)(.+)(</h[1-9]>)" `<a href="#${2}">${1}<span class="hanchor" ariaLabel="Anchor"># </span>${3}${4}</a>` }}
 
