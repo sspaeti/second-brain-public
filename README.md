@@ -18,6 +18,7 @@ This is a fork of the [Quartz](https://github.com/jackyzha0/quartz) repo ([v3](h
   - Examples: [Coffee Beans](https://ssp.sh/brain/coffee-beans-base), [Books](https://ssp.sh/brain/books-base)
 * **Gallery shortcode** (`layouts/shortcodes/gallery.html`): `{{< gallery folder="_img/todays-office/todays-office-recent" >}}` renders all images in a `content/` subfolder as a CSS grid with Lightbox2 click-to-enlarge. Supports `exclude="file1.jpg,file2.jpg"` to skip individual files. Uses `readDir` instead of page resources so it works with the flat `.md` file structure (no page bundles needed). A similar shortcode exists in the blog at `sspaeti-hugo-blog/layouts/shortcodes/gallery.html`, but that one uses `.Page.Resources.ByType "image"` (page-bundle approach). Run `make compress-gallery` to batch-compress gallery JPEGs in-place via ImageMagick.
 * YouTube links in Obsidian image syntax (`![title](https://youtube.com/watch?v=XXX)`) render as embedded video players instead of broken images
+* X/Twitter and Bluesky posts in the same syntax (`![title](https://x.com/user/status/ID)`, `![title](https://bsky.app/profile/handle/post/ID)`) render as embedded posts, identical to the `{{< x >}}` / `{{< bluesky >}}` shortcodes (shared partials `x-embed.html` / `bluesky-embed.html`). A deleted post or an offline build falls back to a plain link
 * **Local video embeds** (`![[video.mp4]]`): Obsidian video wikilinks render as native HTML5 `<video controls>` players — the mp4 is copied from the vault alongside images and served from `/brain/`. Optional width via `![[video.mp4|400]]`
 * Callout blocks are normalized so compact and spaced forms render identically
 * **Obsidian transclusions / embeds** (`![[Note#^block-id]]` and `![[Note#Heading]]`): block and section references render inline as a quoted blockquote (instead of a broken image), with nested `[[wikilinks]]` and `![[images]]` inside the embed resolved, plus a floated top-right link back to the source note that jumps to the exact spot — the heading for section refs, or the block's enclosing heading for block refs (hover shows the popover preview)
@@ -64,7 +65,7 @@ Key fork additions over upstream: case-insensitive link matching, block-referenc
 ### Hugo render hooks
 
 Custom render hooks in `layouts/_default/_markup/`:
-* **render-image.html** - Detects YouTube URLs and renders responsive iframe embeds (with timestamp support); all other images pass through normally
+* **render-image.html** - Detects YouTube URLs and renders responsive iframe embeds (with timestamp support), and X/Twitter and Bluesky post URLs as embedded posts; all other images pass through normally
 
 ### `recent_updates.py`: Change badges & edit history
 

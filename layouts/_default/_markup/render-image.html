@@ -3,7 +3,16 @@
 {{- $width := index (split .Text "|") 1 | default "auto" -}}
 {{- $external := strings.HasPrefix $src "http" -}}
 {{- $isYouTube := or (findRE `youtube\.com/watch` $dest) (findRE `youtu\.be/` $dest) -}}
-{{- if $isYouTube -}}
+{{- /* X/Twitter and Bluesky posts: Obsidian embeds `![](post url)` too; same output as the x/bluesky shortcodes */ -}}
+{{- $xPost := findRESubmatch `^https?://(?:www\.|mobile\.)?(?:x|twitter)\.com/([^/?#]+)/status/(\d+)` $dest 1 -}}
+{{- $bskyPost := findRESubmatch `^https?://bsky\.app/profile/([^/?#]+)/post/([^/?#]+)` $dest 1 -}}
+{{- if and $xPost (not site.Config.Privacy.X.Disable) -}}
+  {{- $m := index $xPost 0 -}}
+  {{- partial "x-embed.html" (dict "user" (index $m 1) "id" (index $m 2) "page" .Page) -}}
+{{- else if $bskyPost -}}
+  {{- $m := index $bskyPost 0 -}}
+  {{- partial "bluesky-embed.html" (dict "url" (printf "https://bsky.app/profile/%s/post/%s" (index $m 1) (index $m 2)) "page" .Page) -}}
+{{- else if $isYouTube -}}
   {{- $videoID := "" -}}
   {{- if findRE `youtube\.com/watch` $dest -}}
     {{- $videoID = replaceRE `.*[?&]v=([^&]+).*` "$1" $dest -}}

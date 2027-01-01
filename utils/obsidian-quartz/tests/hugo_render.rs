@@ -397,3 +397,44 @@ fn hackernews_visible_false_hides_the_badge_but_keeps_the_front_matter() {
     assert!(body.contains("Was on HN, badge hidden."), "body text itself untouched");
     let _ = std::fs::remove_dir_all(&out);
 }
+
+/// `![](url)` of an X/Bluesky post (Obsidian's embed syntax) must render exactly
+/// what the `x`/`bluesky` shortcodes render. Comparing the two, and wrapping the
+/// offline/deleted-post fallback in the same div, keeps this independent of the
+/// network.
+#[test]
+fn social_post_image_syntax_embeds_like_the_shortcodes() {
+    let out = build();
+    let html = content(&out, "social-embeds");
+    // Everything between two label paragraphs, minus the <p> goldmark puts around images.
+    let section = |from: &str, to: &str| -> String {
+        let start = html.find(&format!("<p>{from}</p>")).unwrap_or_else(|| panic!("label {from}")) + from.len() + 7;
+        let end = html[start..].find(&format!("<p>{to}</p>")).unwrap_or_else(|| panic!("label {to}")) + start;
+        let s = html[start..end].trim();
+        s.strip_prefix("<p>").and_then(|s| s.strip_suffix("</p>")).unwrap_or(s).trim().to_string()
+    };
+
+    let x = section("X shortcode:", "X image syntax:");
+    assert!(x.contains(r#"<div class="x-embed-wrapper""#), "x shortcode embeds:\n{x}");
+    assert_eq!(section("X image syntax:", "Twitter image syntax with query:"), x);
+    assert_eq!(section("Twitter image syntax with query:", "Bluesky shortcode:"), x);
+
+    let b = section("Bluesky shortcode:", "Bluesky shortcode, two arguments:");
+    assert!(b.contains(r#"<div class="bluesky-embed-wrapper""#), "bluesky shortcode embeds:\n{b}");
+    assert_eq!(section("Bluesky shortcode, two arguments:", "Bluesky image syntax:"), b);
+    assert_eq!(section("Bluesky image syntax:", "Missing X post:"), b);
+
+    // A deleted post (or no network) leaves a link, not a broken image or a failed build.
+    for (from, to, url) in [
+        ("Missing X post:", "Missing Bluesky post:", "https://x.com/sspaeti/status/1"),
+        ("Missing Bluesky post:", "YouTube:", "https://bsky.app/profile/ssp.sh/post/doesnotexist"),
+    ] {
+        let s = section(from, to);
+        assert!(s.contains(&format!(r#"<a href="{url}""#)) && !s.contains("<img"), "{from} falls back to a link:\n{s}");
+    }
+
+    // Unchanged: YouTube player, normal links, ordinary remote images.
+    assert!(section("YouTube:", "Plain links:").contains("https://www.youtube.com/embed/8aKkldYLWV8?start=269"));
+    assert!(!section("Plain links:", "Remote image:").contains("embed-wrapper"), "plain links stay links");
+    assert!(section("Remote image:", "Done:").contains("<img src=\"https://example.com/x.com/status/pic.png\""));
+}

@@ -1,0 +1,63 @@
+{{- /* X (Twitter) post embed with dark mode support, via the publish.x.com oEmbed API.
+     Shared by the `x` shortcode and render-image.html (`![](https://x.com/user/status/id)`).
+     Based on Hugo's built-in _shortcodes/x.html (v0.157.0).
+     Params: user, id, page. A deleted post or no network renders a plain link. */ -}}
+{{- $url := printf "https://x.com/%v/status/%v" .user .id -}}
+{{- $query := querify "url" $url "dnt" site.Config.Privacy.X.EnableDNT -}}
+{{- $html := "" -}}
+{{- with try (resources.GetRemote (printf "https://publish.x.com/oembed?%s" $query)) -}}
+  {{- with .Err -}}
+    {{- warnidf "x-embed-getremote" "X embed: could not fetch %s on %s: %s" $url $.page.RelPermalink . -}}
+  {{- else with .Value -}}
+    {{- $html = (. | transform.Unmarshal).html -}}
+  {{- else -}}
+    {{- warnidf "x-embed-getremote" "X embed: post not found, rendering a link: %s on %s" $url $.page.RelPermalink -}}
+  {{- end -}}
+{{- end -}}
+<div class="x-embed-wrapper" style="display: flex; justify-content: center; margin: 1.5em 0;">
+  {{ with $html }}{{ . | safeHTML }}{{ else }}<a href="{{ $url }}" target="_blank" rel="noopener">{{ $url }}</a>{{ end }}
+</div>
+{{- if $html }}
+<script>
+(function() {
+  if (window.__xThemeSync) { window.__xThemeSync(); return; }
+  function currentTheme() {
+    // Quartz darkmode.js sets saved-theme on <html>; absent means "follow system".
+    var saved = document.documentElement.getAttribute('saved-theme');
+    if (saved) return saved;
+    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  }
+  function updateXTheme() {
+    var theme = currentTheme();
+    // Update blockquotes not yet rendered by widget.js
+    document.querySelectorAll('blockquote.twitter-tweet').forEach(function(el) {
+      el.setAttribute('data-theme', theme);
+    });
+    // Reload rendered iframes with new theme
+    document.querySelectorAll('.x-embed-wrapper iframe').forEach(function(iframe) {
+      var src = iframe.src;
+      if (src) {
+        var url = new URL(src);
+        if (url.searchParams.get('theme') !== theme) {
+          url.searchParams.set('theme', theme);
+          iframe.src = url.toString();
+        }
+      }
+    });
+  }
+  window.__xThemeSync = updateXTheme;
+  // Set initial theme before widget.js renders
+  updateXTheme();
+  // React to the theme toggle
+  new MutationObserver(function(mutations) {
+    mutations.forEach(function(m) {
+      if (m.attributeName === 'saved-theme') updateXTheme();
+    });
+  }).observe(document.documentElement, { attributes: true });
+  // React to system theme changes while no explicit choice is stored
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function() {
+    if (!document.documentElement.hasAttribute('saved-theme')) updateXTheme();
+  });
+})();
+</script>
+{{- end -}}
