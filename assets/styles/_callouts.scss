@@ -1,3 +1,5 @@
+@use "sass:list";
+
 :root {
   --callout-summary: #00b0ff;
   --callout-bug: #f50057;
@@ -139,7 +141,7 @@ $warning: warning, caution, attention;
 $types: $summary, $bug, $danger, $example, $fail, $info, $note, $question, $quote, $done, $important, $warning;
 
 @function getstr($l) {
-  $v: nth($l, 1);
+  $v: list.nth($l, 1);
   @return $v;
 }
 

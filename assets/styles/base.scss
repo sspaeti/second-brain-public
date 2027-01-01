@@ -1,3 +1,5 @@
+@use "sass:color";
+
 // Atkinson Hyperlegible - self-hosted woff2 (was Google Fonts CDN @import).
 // Keep in sync with the blog: /home/sspaeti/git/sspaeti.com/sspaeti-hugo-blog/static/fonts/atkinson.css
 @font-face {
@@ -465,7 +467,7 @@ article {
     &.internal-link {
       text-decoration: none;
       
-      background-color: transparentize(#D27E99, 0.85);
+      background-color: color.adjust(#D27E99, $alpha: -0.85);
       padding: 0 0.1em;
       margin: auto -0.1em;
       border-radius: 3px;
