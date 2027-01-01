@@ -209,6 +209,11 @@ fn textprocessing_renders_embeds_wikilinks_and_callouts() {
     assert_eq!(page.matches("img-expandable").count(), 1, "a |40 icon-sized embed gets no expand wrapper");
     assert!(page.contains(r#"width="40""#), "icon-sized embed still renders");
 
+    assert!(
+        is_match(&page, r#"private host\s+<a class="internal-link broken private" title="Private link">hidden tool</a> after"#),
+        "a stripped private link renders without href"
+    );
+
     // --- blockquotes and callouts ------------------------------------------
     assert!(page.contains("<blockquote>\n<p>A plain blockquote, no callout.</p>"), "plain blockquote stays a plain <blockquote>");
     assert!(page.contains(r#"<blockquote class="note-callout">"#), "[!note] becomes a note-callout");

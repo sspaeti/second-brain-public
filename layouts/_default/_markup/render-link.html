@@ -1,7 +1,11 @@
 {{$trimmed := strings.TrimSuffix ".md" (.Destination | safeURL)}}
 {{$dashedurl := replace $trimmed "%20" "-" }}
 {{$external := strings.HasPrefix $dashedurl "http" }}
-{{- if $external -}}
+{{- if eq .Destination "#private" -}}
+{{- /* Link to a private host, removed by obsidian-quartz (private_hosts.rs): looks like
+     a link to an unpublished note, in the external-link colour, not clickable. */ -}}
+<a class="internal-link broken private" title="Private link">{{ .Text | safeHTML }}</a>
+{{- else if $external -}}
 {{- /* Absolute links to our own site (https://www.ssp.sh/brain/yaml, https://ssp.sh/blog/x)
      written in the vault: append the trailing slash so they don't 301, unless the last
      segment has a file extension, or there is a query string. Fragment kept. */ -}}

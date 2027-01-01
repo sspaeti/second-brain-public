@@ -13,6 +13,7 @@ linkmap
 node_modules
 .quartz-cache
 .last_purge_time
+.private-hosts
 data/recent_updates.json
 data/note_status.json
 note_status_report.md

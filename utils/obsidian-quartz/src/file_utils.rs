@@ -10,6 +10,7 @@ use std::fs::copy;
 
 use serde_yaml::Value;
 
+use crate::private_hosts;
 use crate::note_status::{split_category_tag, split_garden_tag, Level};
 use crate::slug::brain_slug;
 use crate::svg_generator::{
@@ -292,7 +293,7 @@ pub fn process_file(
 
     let mut line_number = 0;
     for line in reader.lines() {
-        let line = line?;
+        let line = private_hosts::strip(&line?);
         lines.push(line.clone());
 
         line_number += 1;
@@ -998,7 +999,8 @@ pub fn process_file(
         println!("Writing to file: {}", dest_path);
         let mut file = fs::File::create(&dest_path)?;
         file.write_all(frontmatter.as_bytes())?;
-        file.write_all(processed_content.as_bytes())?;
+        // again: embedded base tables carry text from other notes
+        file.write_all(private_hosts::strip(&processed_content).as_bytes())?;
     }
     Ok(())
 }
@@ -1099,7 +1101,7 @@ pub fn process_base_file(
 
     let mut file = fs::File::create(&dest_path)?;
     file.write_all(frontmatter.as_bytes())?;
-    file.write_all(html_content.as_bytes())?;
+    file.write_all(private_hosts::strip(&html_content).as_bytes())?;
 
     // Clean up temp BASES folder and parent BASES directory
     if temp_bases_dir.exists() {

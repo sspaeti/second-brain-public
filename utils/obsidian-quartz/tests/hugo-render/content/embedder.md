@@ -62,5 +62,7 @@ An image embed: ![[pixel.png|300]]
 
 A tiny icon embed: ![[pixel.png|40]]
 
+private host [hidden tool](#private) after
+
 ---
 Origin: [[Somewhere Else]]

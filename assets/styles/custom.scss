@@ -89,6 +89,13 @@ article blockquote a {
       &:hover {
         opacity: 1;
       }
+
+      // link to a private host (render-link.html): external colour, still dashed
+      &.private {
+        color: var(--primary);
+        opacity: 1;
+        text-decoration-color: var(--primary) !important;
+      }
     }
   }
 }
@@ -136,6 +143,12 @@ article {
       &:hover {
         color: #666;
         text-decoration-color: #888 !important;
+      }
+
+      &.private {
+        color: var(--secondary);
+        opacity: 1;
+        text-decoration-color: var(--secondary) !important;
       }
     }
   }

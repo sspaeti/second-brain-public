@@ -1,5 +1,20 @@
 # Changelog
 
+### 2027-01-01: Links to private hosts are stripped on publish
+
+- **Filter** (`utils/obsidian-quartz/src/private_hosts.rs`): links to
+  self-hosted services stay in the vault but are removed while copying to
+  `content/`. `[text](url)` becomes `[text](#private)`, which `render-link.html`
+  renders as an unclickable dashed link in the external-link pink
+  (`a.internal-link.broken.private`); a bare URL is removed. `hugo-obsidian` skips
+  `#private`, so it adds no graph edge. Done there
+  and not in a Hugo template because `index.md`, RSS and the search indices are
+  built from `content/` too.
+- **Hosts** are listed in the gitignored `.private-hosts` (one per line,
+  subdomains included, `#` comments), so the public code does not name them.
+- **Guard**: `make check-private` runs before every upload and fails if a host
+  is in `public/`, or if `.private-hosts` is missing.
+
 ### 2026-12-09: Block embeds of a quote no longer pull in the line above it
 
 - **Bug**: `![[Note#^id]]` pointing at a blockquote or callout that opens

@@ -5,6 +5,7 @@ use std::collections::HashMap;
 use std::error::Error;
 
 mod slug;
+mod private_hosts;
 
 mod file_utils;
 use file_utils::process_file;

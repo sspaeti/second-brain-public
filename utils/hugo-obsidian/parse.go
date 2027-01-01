@@ -42,6 +42,11 @@ func parse(dir, pathPrefix string) []Link {
 			target = "#"
 		}
 
+		// Link to a private host, removed by obsidian-quartz: points nowhere
+		if target == "#private" {
+			return
+		}
+
 		// Extract the base target without any block references
 		baseTarget := target
 		if blockRefIndex := strings.Index(target, "^"); blockRefIndex != -1 {

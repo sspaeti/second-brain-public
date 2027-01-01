@@ -197,7 +197,10 @@ LAST    := public.last
 UPLOAD_PROTECT := --filter='P /js/***' --filter='P /styles/***' --filter='P /indices/***' --filter='P /styles.*.min.css' --filter='P /notes/***'
 IMG_SKIP_COMPRESS := --skip-compress=jpg,jpeg,png,gif,webp,avif,ico,woff,woff2
 
-upload-mirror: ## sync public/ into $(LAST) by checksum, keeping the mtime of unchanged files
+check-private: ## fail if a host from the gitignored .private-hosts is in public/
+	@bash utils/check-private-hosts.sh public
+
+upload-mirror: check-private ## sync public/ into $(LAST) by checksum, keeping the mtime of unchanged files
 	@mkdir -p $(LAST)
 	rsync -rlpgoD --checksum --delete --exclude='/_img/' public/ $(LAST)/
 
