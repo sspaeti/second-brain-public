@@ -3,6 +3,25 @@
 help: ## Show all Makefile targets
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-30s\033[0m %s\n", $$1, $$2}'
 
+.PHONY: install
+install: ## Install prerequisites (hugo, dart-sass, imagemagick, librsvg, rsync) and local CLI tools
+	@mkdir -p $(HOME)/.local/bin $(HOME)/go/bin
+	@if command -v pacman >/dev/null 2>&1; then \
+		sudo pacman -S --needed hugo dart-sass imagemagick librsvg rsync; \
+	elif command -v brew >/dev/null 2>&1; then \
+		brew install hugo sass/sass/sass imagemagick librsvg rsync; \
+	else \
+		echo "Install manually: hugo, dart-sass (sass), imagemagick, librsvg (rsvg-convert), rsync"; exit 1; \
+	fi
+	$(MAKE) -C utils/obsidian-quartz build
+	$(MAKE) -C utils/hugo-obsidian install-prod
+	@for cmd in hugo sass node python magick rsvg-convert rsync obsidian-quartz hugo-obsidian; do \
+		command -v $$cmd >/dev/null 2>&1 || { echo "MISSING: $$cmd"; exit 1; }; \
+	done
+	@echo "All prerequisites installed:"
+	@hugo version
+	@sass --version
+
 update: ## Update Quartz to the latest version on Github
 	go install github.com/jackyzha0/hugo-obsidian@latest
 	@git remote show upstream || (echo "remote 'upstream' not present, setting 'upstream'" && git remote add upstream https://github.com/jackyzha0/quartz.git)
